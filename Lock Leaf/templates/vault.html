@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lockleaf Vault</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <p class="subtitle">Store and manage your credentials securely</p>
+
+    <form id="vault-form">
+      <input type="text" id="label" placeholder="Label (e.g. Gmail)" required>
+      <input type="text" id="username" placeholder="Username" required>
+      <input type="text" id="password" placeholder="Password" required>
+      <button type="submit">Add Entry</button>
+    </form>
+
+    <ul id="vault-list">
+      {% if entries %}
+        {% for entry in entries %}
+          <li>
+            <strong>{{ entry.label }}</strong><br>
+            Username: {{ entry.username }}<br>
+            Password: {{ entry.password }}<br>
+            <button onclick="deleteEntry('{{ entry.label }}')">Delete</button>
+          </li>
+        {% endfor %}
+      {% else %}
+        <li>No entries in your vault yet.</li>
+      {% endif %}
+    </ul>
+
+    <a href="/" class="back-link">← Back to Home</a>
+
+    
+
+    <script>
+      document.getElementById("vault-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const label = document.getElementById("label").value;
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        await fetch("/add_entry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ label, username, password })
+        });
+
+        location.reload();
+      });
+
+      async function deleteEntry(label) {
+        await fetch("/delete_entry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ label })
+        });
+
+        location.reload();
+      }
+    </script>
+  </div>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lockleaf Strength Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <p class="subtitle">Evaluate your password's strength</p>
+
+    <form id="check-form">
+      <input type="text" id="username" placeholder="Username" required>
+      <input type="text" id="password" placeholder="Password" required>
+      <button type="submit">Check</button>
+    </form>
+
+    <p id="strength-result" class="subtitle"></p>
+    <ul id="feedback-list"></ul>
+
+    <a href="/" class="back-link">← Back to Home</a>
+
+    
+
+    <script>
+      document.getElementById("check-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        const response = await fetch("/check_password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+        document.getElementById("strength-result").innerText = "Strength: " + data.strength;
+
+        const feedbackList = document.getElementById("feedback-list");
+        feedbackList.innerHTML = "";
+        data.feedback.forEach(item => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          feedbackList.appendChild(li);
+        });
+      });
+    </script>
+  </div>
+</body>
+</html>

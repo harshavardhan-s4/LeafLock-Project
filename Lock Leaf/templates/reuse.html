@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lockleaf Reuse Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <p class="subtitle">Scan your vault for repeated passwords</p>
+
+    {% if reused %}
+      <ul>
+        {% for pwd in reused %}
+          <li>⚠️ Reused Password: <strong>{{ pwd }}</strong></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="subtitle">✅ No reused passwords found!</p>
+    {% endif %}
+
+    <a href="/" class="back-link">← Back to Home</a>
+  </div>
+  
+</body>
+</html>
